@@ -10,7 +10,7 @@ description: Produce and verify original DOOMV animated Shorts (1080x1920) and l
 1. Check footage references at representative times and around cuts. Decode motion, staging, capture, timing, and sound without copying artwork, shot design, or branding. Note missing and duplicate sources.
 2. Anchor claims in the exact film scene, comic issue, or scientific paper. Separate **confirmed lore**, **established real-world science**, **original fictional assumptions**, and **speculative consequences** in a claim-by-claim research ledger. Never present invented physics or timelines as facts.
 3. For vertical Shorts (`9:16`), structure `hook → context → evidence → escalation → payoff`. For long-form speculative disaster/first-contact films (`10–12 min`, `16:9`), structure chapters along `HOOK → IMMERSION → CURIOSITY → DISCOVERY → ESCALATION → REVELATION → HUMAN CONFLICT → PAYOFF`, alternating spectacle with intimate human scenes and `3–8 s` silent holds.
-4. Preserve DOOMV's established Doctor-Doom illustrated identity (`channels/doomv12/doom-shinobi-takeover/`): `#1c1422` bold-ink outlines, two-tone cel shading, grounded shoes, 2-bone analytical IK limbs, subtle eye/brow/blink acting, and distinct hairstyles/silhouettes inside textured 3D environments. Never use `forgetmenot` or Roblox/blocky chibi characters.
+4. Preserve DOOMV's signature illustrated identity: `#1c1422` bold-ink outlines, two-tone cel shading, grounded shoes, 2-bone analytical IK limbs, subtle eye/brow/blink acting, and distinct hairstyles/silhouettes inside textured 3D environments. Never use blocky/voxel chibi silhouettes unless explicitly requested.
 5. Author reusable 3D architecture, interiors, spacecraft, and megastructures cleanly via headless Python `bpy` (`Blender 5.2+ LTS`) saved to `.blend` + `.glb`, paired locally with FFmpeg, Kokoro ONNX, and Pedalboard. Audit third-party repos before installation; reject `CC-BY-NC` weights and high-VRAM dependencies that exceed target GPU headroom.
 6. Enforce mandatory visual proof gates (representative test sequences + thumbnails inspected as actual rendered images) before full sequence rendering. Check clipping, floor contact, horizon/ground plane overlaps, scale sightlines, hand intersections, subtitle legibility, black/frozen frames, and audio loudness.
 7. Only upload or publish after explicit user approval of the final master. Respect `"do not upload automatically"` directives with `privacy: "private"` local packaging.
@@ -107,7 +107,7 @@ Use when ultra-detailed illustrated characters need fast turns over lightweight 
 3. For `9:16` Shorts (`1080 × 1920`, `30 fps`, H.264/AAC), verify phone-scale readability, zero caption overlap on faces/platform UI, quoted-only lip-sync, and `-14 to -16 LUFS` after AAC encode before requesting upload approval.
 
 ### POV, Portal & Memory Sequences
-- Keep a single scripted rig for the stage, POV camera, and model (reference: `channels/doomv12/penance-stare-001/stage.py`). Keep right-handed transforms consistent when converting Y-up positions to Blender Z-up, and insert a key on either side of hard cuts.
+- Keep a single scripted rig module (e.g., `stage.py`) for the stage, POV camera, and character models. Keep right-handed transforms consistent when converting Y-up positions to Blender Z-up, and insert a key on either side of hard cuts.
 - Audition local voices on a full sentence, a name, and a difficult term. Align to the supplied transcript, fix split names before grouping words, and keep caption overrides separate from the SRT.
 - For portals, render the destination camera to a second color target, sample that view inside the opening, and expand the boundary until the second camera fills the frame while keeping the camera clock continuous; inspect outgoing, crossing, and incoming frames for solid fills.
 - Drive tire spin by `travel / radius`, keep wheel ignition separate from spoke rotation, split wet pavement into rough and pooled zones, and scan decoded frames for adjacent/reversing luma flicker before final master review.
@@ -246,3 +246,22 @@ stem_bus = np.memmap(str(CACHE / "temp/master_bus.f32"),
   5.0-7.5s | Whip-Pan + 2f Hit-Stop      | 2-frame B&W inverted ink impact flash on shield parry + 0.35 deg camera shake; sparks in local space only.
   7.5-10s  | 24mm Grounded Aftermath     | Cracked pavement decals + kneeling dust settle; 110ms music drop right before final twist line.
 ```
+
+---
+
+## 8. Multi-Agent Install & Quick-Start Prompts
+
+This skill follows the open `SKILL.md` standard and ships with both an Antigravity `plugin.json` and a Claude Code `.claude-plugin/plugin.json`:
+
+| Agent | Drop-In Install Location |
+| :--- | :--- |
+| **Google Antigravity** | Copy bundle to `~/.gemini/config/plugins/doomv-ai-editor-skills/` (or `%USERPROFILE%\.gemini\config\plugins\doomv-ai-editor-skills\`), or copy `skills/*` into `~/.gemini/config/skills/` or `<project>/.agents/skills/` |
+| **OpenAI Codex** | Copy `skills/*` into `~/.codex/skills/` (global) or `<project>/.agents/skills/` (project) |
+| **Claude Code** | Install repo as plugin via `.claude-plugin/plugin.json`, or copy `skills/*` into `~/.claude/skills/` or `<project>/.claude/skills/` |
+| **Cursor** | Copy `skills/*` into `~/.cursor/skills/` or `<project>/.cursor/skills/` |
+| **Windsurf / Copilot / Others** | Copy `skills/*` into `<project>/.agents/skills/`, `.windsurf/skills/`, or `.github/skills/`, or attach `SKILL.md` directly |
+
+### Trigger Prompts
+- *"Use `doomv-studio` Megalophobia Cinema style to build a 16:9 skyline reveal shot with Blender `.glb` buildings, multi-layer clouds, and a `1.70 m` first-person camera rig."*
+- *"Use `doomv-studio` Comic/Anime 3D+Cel style to animate a 90s vertical battle short on twos (`15 fps` limbs over `30 fps` camera) with 2-frame hit-stops."*
+- *"Use `doomv-studio` Clay-Vinyl Diorama mode to generate a 6-shot Blender EEVEE (`AgX - Punchy`) look-dev sheet before rendering any animation."*

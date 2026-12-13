@@ -1,0 +1,10 @@
+{
+  "name": "doomv-ai-editor-skills",
+  "description": "Multi-agent AI video, 2D-in-3D animation, Blender .glb + Remotion/HyperFrames, and broadcast audio mastering skills with 6 visual style blueprints.",
+  "suggestedPrompts": [
+    "Use doomv-studio to storyboard and build a 90s vertical 'What If' comic battle short with cel-shaded 2D rigs in a 3D arena",
+    "Use doomv-studio to plan a 16:9 megalophobia disaster sequence with Blender .glb city assets, cloud layers, and 1.70m POV camera",
+    "Use doomv-studio clay-vinyl diorama style to build a 45s Blender EEVEE stop-motion short rendered on twos",
+    "Use broadcast-audio-mastering to synthesize and master narration + spatial stems to -14.5 LUFS"
+  ]
+}
