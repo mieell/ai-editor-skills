@@ -1,6 +1,6 @@
 ---
 name: doomv-studio
-description: Produce and verify original DOOMV animated Shorts (1080x1920) and long-form widescreen films (1920x1080, 10-12 min) tuned for 3 GB VRAM / 4-core CPU Windows workstations, with hardware-aware animation style routing, Blender 5.2/.glb 3D worlds, 48 kHz spatial audio mastering, and copy-paste starter samples.
+description: Produce and verify original DOOMV animated Shorts (1080x1920) and long-form widescreen films (1920x1080, 10-12 min) with visual animation style samples, hardware-tier scaling guides (low-VRAM <= 4 GB through 16+ GB), Blender .glb 3D worlds, 48 kHz spatial audio mastering, and starter templates.
 ---
 
 # DOOMV Studio
@@ -11,57 +11,77 @@ description: Produce and verify original DOOMV animated Shorts (1080x1920) and l
 2. Anchor claims in the exact film scene, comic issue, or scientific paper. Separate **confirmed lore**, **established real-world science**, **original fictional assumptions**, and **speculative consequences** in a claim-by-claim research ledger. Never present invented physics or timelines as facts.
 3. For vertical Shorts (`9:16`), structure `hook → context → evidence → escalation → payoff`. For long-form speculative disaster/first-contact films (`10–12 min`, `16:9`), structure chapters along `HOOK → IMMERSION → CURIOSITY → DISCOVERY → ESCALATION → REVELATION → HUMAN CONFLICT → PAYOFF`, alternating spectacle with intimate human scenes and `3–8 s` silent holds.
 4. Preserve DOOMV's established Doctor-Doom illustrated identity (`channels/doomv12/doom-shinobi-takeover/`): `#1c1422` bold-ink outlines, two-tone cel shading, grounded shoes, 2-bone analytical IK limbs, subtle eye/brow/blink acting, and distinct hairstyles/silhouettes inside textured 3D environments. Never use `forgetmenot` or Roblox/blocky chibi characters.
-5. Author reusable 3D architecture, interiors, spacecraft, and megastructures cleanly via headless Python `bpy` (`Blender 5.2.1 LTS`) saved to `.blend` + `.glb`, paired locally with FFmpeg, Kokoro ONNX, and Pedalboard. Audit third-party repos before installation; reject `CC-BY-NC` weights and high-VRAM dependencies that exceed local GPU headroom.
+5. Author reusable 3D architecture, interiors, spacecraft, and megastructures cleanly via headless Python `bpy` (`Blender 5.2+ LTS`) saved to `.blend` + `.glb`, paired locally with FFmpeg, Kokoro ONNX, and Pedalboard. Audit third-party repos before installation; reject `CC-BY-NC` weights and high-VRAM dependencies that exceed target GPU headroom.
 6. Enforce mandatory visual proof gates (representative test sequences + thumbnails inspected as actual rendered images) before full sequence rendering. Check clipping, floor contact, horizon/ground plane overlaps, scale sightlines, hand intersections, subtitle legibility, black/frozen frames, and audio loudness.
 7. Only upload or publish after explicit user approval of the final master. Respect `"do not upload automatically"` directives with `privacy: "private"` local packaging.
 
 ---
 
-## 2. Workstation Hardware Profile & Hard Budgets
+## 2. Visual Style Showcase & Animation Router
 
-Validated on our production rig (`galactus-irl-001`: `1920 × 1080`, `30 FPS`, `20,257` frames / `675.23 s`, `70.3 min` total render):
+Pick the visual style that fits the story and render stack:
 
-| Subsystem | Workstation Baseline | Sweet Spot (Run Here) | Hard Cap / Failure Guard |
+| Style | Format | Recommended Stack | Visual Signature |
 | :--- | :--- | :--- | :--- |
-| **CPU** | `AMD Ryzen 3 3200G` (`4C / 4T`, `3.6–4.0 GHz` Zen+) | `kokoro-onnx` INT8 CPU, `faster-whisper` INT8 CPU, headless `blender -b -P` `.glb` export, NumPy/SciPy DSP, 2-pass `loudnorm`. | Never run Blender Cycles full-film renders (`~5.7 days` for `11 min`) or `> 2` heavy processes concurrently. |
-| **GPU** | `NVIDIA GeForce GTX 1060 3GB` (`3,072 MiB`, Pascal GP106, `h264_nvenc` verified, zero RT cores) | `@remotion/three` WebGL (`ANGLE D3D11`, `1.1–1.6 GB` VRAM), lightweight EEVEE diorama shots, `h264_nvenc` fast preview encodes. | Hard `~2.3 GB` usable WDDM ceiling under Windows. Keep WebGL `concurrency: 1` and single `.glb` assets `<= 250k` tris. |
-| **RAM** | `16 GB DDR4` | Decoupled stages: Webpack bundle exits before Chrome spawns; ONNX TTS runs in per-chapter child processes; 10-stem `48 kHz` audio uses `np.memmap`. | Avoid simultaneous Webpack V8 heap + Headless Chrome + Blender + loaded `float32` WAV arrays (`> 3.2 GB` commit spike). |
-| **Storage** | Tight `C:` (`< 2 GB` free) / Spacious `D:` (`65+ GB` free) | Pin `TEMP`, `TMP`, `TMPDIR`, `REMOTION_TMP`, `PIP_CACHE_DIR`, `HF_HOME`, `NPM_CONFIG_CACHE` to `<workspace>\.cache\...` on `D:`. | **Zero temp writes to `C:`** — `C:` starvation prevents `pagefile.sys` growth and triggers Blender `GPU_texture_read` `Malloc returns null`. |
+| **1. Cosmic Scale / Disaster / Megalophobia Cinema** | `16:9` `1080p30` (`10–12 min`) | Blender `.glb` sets + 2.5D Z-displaced relief hero + `@remotion/three` (`InkPass`, `LensBlur`, `Bloom`, `CinematicGrade`) | `1.70 m` POV rig, `20–24 mm` vs `100–160 mm` lens dichotomy, cloud sandwiches, Rayleigh haze floor. |
+| **2. Comic / Anime "What If" Story Shorts** | `9:16` / `16:9` (`75–115 s`) | `@remotion/three` + Canvas2D `Pen` cel-shaded rigs (`#1c1422` ink, 2-bone IK) + aura VFX | On-twos character poses, 2-frame hit-stops, quoted-only lip-sync, B&W ink impact frames. |
+| **3. Tactile 3D Clay-Vinyl Stop-Motion Diorama** | `9:16` / `16:9` (`30–90 s`) | Blender EEVEE (`AgX - Punchy`, tilt-shift DoF, `<= 150k` tris, `1K–2K` packed textures) + HyperFrames/GSAP | Character action **on twos (`15 fps -> 30 fps`)**, rounded clay rigs, whip-pans & live HUD callouts. |
+| **4. Fast Kinetic Motion Graphics / Explainers / Lore HUD** | `9:16` / `16:9` (`30–90 s`) | HyperFrames + GSAP articulated SVG rigs + 3D CSS comic-panel cards | Crisp bold-ink panel split-screens, SVG line-boil, kinetic callouts, fast iteration. |
+| **5. First-Person POV / Portal / Memory-Dive Sequences** | `9:16` / `16:9` | Single scripted OpenGL/Three.js stage (`stage.py`) with dual color render targets + `4x` MSAA | Continuous camera clock through mirror/portal transitions, wet/pooled pavement roughness, luma-flicker QA. |
+| **6. 2.5D Illustrated Manga / Painterly Parallax Hybrid** | `9:16` / `16:9` | Layered foreground/midground/sky plates + normal/rim light sweep + puppet-pin cloth drift + dust embers | Lowest GPU cost with high hand-painted line quality, shallow rack focus, atmospheric embers. |
 
-### Instant-Reject List (Do Not Install Locally on `3 GB` VRAM)
-- Local `6–16 GB` diffusion video/audio/TTS models (`Chatterbox`, `FoleyCrafter`, `See2Sound`, local `Wan` / `LTX` / `AnimateDiff` checkpoints).
-- Multi-hour Blender Cycles path-tracing or dense volumetric node trees inside full `1080p` video loops.
-- Single `.glb` scene exports over `250k` triangles, piles of uncompressed `4K` PNGs, or `CC-BY-NC` upstream weights.
+### Sample Screenshots
+
+#### 1. Cosmic Scale / Megalophobia Cinema (`Blender .glb` + 2.5D Sculpted Relief + `@remotion/three`)
+Use when scale, weather occlusion, and grounded `1.70 m` human perspective matter most.
+![Megalophobia skyline reveal sample](samples/01-megalophobia-cinema.jpg)
+
+#### 2. Comic / Anime "What If" 3D + Cel Hybrid (`#1c1422` Ink Rigs Inside 3D Worlds)
+Use for multi-act superhero/anime battles with aura particles, cel-shaded characters, and clear staging.
+![Comic anime 3D cel hybrid battle sample](samples/02-whatif-3d-cel-hybrid.jpg)
+
+#### 3. Tactile 3D Clay-Vinyl Stop-Motion Diorama (`Blender EEVEE AgX` On-Twos + HyperFrames)
+Use for miniature story worlds rendered on twos (`15 -> 30 fps`) with expressive tilt-shift look-dev sheets.
+![Clay-vinyl diorama 6-shot lookdev sample](samples/03-clay-vinyl-diorama.jpg)
+
+#### 4. Fast Kinetic Motion Graphics & Split-Screen Lore Cards (`HyperFrames + GSAP`)
+Use for fast comparison explainers, power-scaling breakdowns, and bold comic-panel typography.
+![Kinetic split-screen comparison sample](samples/04-kinetic-motion-cards.jpg)
+
+#### 5. First-Person POV, Dual-Target Portals & Memory Dives (`OpenGL / Three.js Stage`)
+Use for portal crossings, wet/pooled reflections, eye-to-eye beams, and continuous camera clocks.
+![POV portal and wet reflection sample](samples/05-pov-portal-sequence.jpg)
+
+#### 6. 2.5D Illustrated Manga / Painterly Parallax Hybrid (Layered Ink Plates + 3D Rooftops)
+Use when ultra-detailed illustrated characters need fast turns over lightweight 3D skyline backdrops.
+![2.5D illustrated characters over 3D rooftop sample](samples/06-25d-illustrated-parallax.jpg)
 
 ---
 
-## 3. Creative Animation Style Router ("If You Want This Kind of Animation...")
+## 3. General Hardware-Tier Scaling Guide
 
-Pick the rendering engine that buys maximum cinematic punch per GB of VRAM:
+| Hardware Tier | Sweet Spot (Run Here) | Recommended Settings & Limits |
+| :--- | :--- | :--- |
+| **Low-VRAM / Entry (`<= 4 GB` VRAM, 4-core CPU, 16 GB RAM)** | `@remotion/three` WebGL (`ANGLE D3D11`), headless `blender -b -P` `.glb` exports (`<= 250k` tris), CPU INT8 `kokoro-onnx` & `faster-whisper`, disk-backed `np.memmap` audio mixing, `h264_nvenc` / hardware previews. | Decouple Webpack bundling (`bundle()` exits before Chrome launches), set `concurrency: 1`, skip `6–16 GB` local diffusion video/audio models (`Chatterbox`, `FoleyCrafter`, `See2Sound`, local `Wan`/`LTX`/`AnimateDiff`) and full-film Cycles path-tracing. |
+| **Mid-Range (`6–12 GB` VRAM, 6–8 core CPU, 32 GB RAM)** | Native Blender EEVEE full sequences, `concurrency: 2–3` Remotion renders, denser volumetric shaders, optional local neural voice/alignment helpers. | Cap texture atlases at `2K`, render crash-recoverable chapter chunks, and verify decoded loudness/luma strips after final mux. |
+| **High-VRAM (`16+ GB` VRAM)** | Cycles hero shots, local diffusion B-roll/audio helpers, parallel multi-chapter renders, higher MSAA/shadow cascades. | Still isolate TTS/diffusion sub-processes cleanly and audit third-party model licenses (`reject CC-BY-NC`) before distribution. |
 
-| If You Want This Style... | Target Format | Recommended Stack on This Rig | Core Visual Signature & Expected Speed |
-| :--- | :--- | :--- | :--- |
-| **1. Cosmic Scale / Disaster / Megalophobia Cinema** | `16:9` `1080p30` (`10–12 min`) | Blender 5.2 `.glb` sets + 2.5D Z-displaced relief hero + `@remotion/three` (`InkPass`, `LensBlur`, `Bloom`, `CinematicGrade`) | `1.70 m` POV rig, `20–24 mm` vs `100–160 mm` lens dichotomy, cloud sandwiches, Rayleigh haze floor (`3.7–10 fps`, chapter concat). |
-| **2. Comic / Anime "What If" Story Shorts** | `9:16` `1080×1920` (`75–115 s`) | `@remotion/three` + Canvas2D `Pen` cel-shaded rigs (`#1c1422` ink, 2-bone IK) + 2D eye cut-ins | On-twos character poses, 2-frame hit-stops, quoted-only lip-sync, high-contrast B&W impact frames (`5–12 fps`). |
-| **3. Tactile 3D Clay-Vinyl Stop-Motion Diorama** | `9:16` / `16:9` (`30–90 s`) | Blender 5.2 EEVEE (`AgX - Punchy`, tilt-shift DoF, `<= 150k` tris, `1K–2K` packed textures) + HyperFrames/GSAP | Render character action **on twos (`15 fps -> 30 fps`)** to halve GPU load, then add whip-pans and live HUD callouts in HyperFrames. |
-| **4. Fast Kinetic Motion Graphics / Explainers / Lore HUD** | `9:16` / `16:9` (`30–90 s`) | HyperFrames + GSAP articulated SVG rigs + 3D CSS comic-panel cards | `< 900 MB` VRAM, SVG ink line-boil, kinetic callouts, telemetry bars, `2–4x` faster iteration than WebGL 3D. |
-| **5. First-Person POV / Portal / Memory-Dive Sequences** | `9:16` / `16:9` | Single scripted OpenGL/Three.js stage (`stage.py`) with dual color render targets + `4x` MSAA | Continuous camera clock through mirror/portal transitions, wet vs. pooled pavement roughness, adjacent-frame luma-flicker scan. |
-| **6. 2.5D Illustrated Manga / Painterly Parallax Hybrid** | `9:16` / `16:9` | Layered foreground/midground/sky plates + normal/rim light sweep + puppet-pin cloth/limb drift + dust embers | Lowest GPU cost (`< 600 MB` VRAM) with highest hand-painted line quality and shallow rack focus. |
+**Storage & Temp Hygiene:** Whenever system drive space is tight, pin `TEMP`, `TMP`, `TMPDIR`, `REMOTION_TMP`, `PIP_CACHE_DIR`, `HF_HOME`, and `NPM_CONFIG_CACHE` to `<workspace>\.cache\...` on your largest scratch drive so virtual memory / pagefile growth never starves Chrome, Blender, or Python.
 
 ---
 
-## 4. High-Budget Craft Tricks (Near-Zero GPU Cost)
+## 4. High-Budget Craft Tricks (Minimal GPU Cost)
 
-1. **2.5D Sculpted Relief Rig (Galactus Technique):** Turn high-detail 2D hero art into an articulated Z-displaced 3D relief mesh (`Torso` barrel curve + independent pivoting `Galactus_Head` with cranial/horn relief) using flood-fill mirror-symmetric RGBA albedo (`zero` shadowed-side alpha holes), Sobel+macro tangent-space normal maps, and dual white-core + cyan-flare emissive maps (`< 5 MB` `.glb`, `< 50 MB` VRAM).
+1. **2.5D Sculpted Relief Rig (Colossus Technique):** Turn high-detail 2D hero art into an articulated Z-displaced 3D relief mesh (`Torso` barrel curve + independent pivoting `Head`) using mirror-symmetric flood-fill RGBA albedo (`zero` shadowed-side alpha holes), Sobel+macro tangent-space normal maps, and selective emissive eye/energy maps (`< 5 MB` `.glb`).
 2. **Animate on Twos Over Smooth 30 FPS Camera:** Step character limbs, capes, and cloth at `12–15 fps` while updating the camera dolly/tilt smoothly every `30 fps` frame for tactile *Spider-Verse*/anime weight without double-rendering physics.
 3. **1–2 Frame Impact Flashes & Hit-Stops:** Freeze action for `2–3` frames on strikes or seismic revelations, flash 1 inverted/high-contrast B&W ink frame + radial speed lines, and trigger a `0.15–0.35°` damped dual-octave camera tremor.
 4. **Atmospheric Cloud Sandwiches & Haze Floors:** Never paste a flat sprite into an empty sky. Enable `fog: true`, clamp metallic sheen (`metalness <= 0.25`, `roughness >= 0.46`), wrap translucent multi-altitude cloud planes (`0.34` front / `0.42` back opacity) both in front of and behind megastructures, lift distant shadows to atmospheric haze (`#4a536e` daylight, `#3d3559` dusk), and fly foreground scale anchors (`15.2 m` helicopter) strictly along the telephoto `camPos -> eyes` sightline.
 5. **Shared Canvas2D Caching & Geometry Instancing:** Cache procedural architectural `<canvas>` generators (`512×512`–`512×1024`) by material key separately from `THREE.CanvasTexture` repeat instances, and batch repeating streetlights/windows/cars into `THREE.InstancedMesh` to prevent V8/VRAM leaks during city-wide blackouts.
-6. **Zero-VRAM Cinema Audio Psychology:** Fake million-dollar spatial acoustics in pure NumPy/SciPy: distance air-absorption low-pass filters (`180 Hz` interior window occlusion), bearing-matched stereo ILD panning, delayed shockwave arrivals (`distance / 343 m/s`), `0.18 s` centered vocal sidechain ducking, non-EAS simulation alert tones (`520 + 780 Hz`, outside `853/960 Hz`), and `3–8 s` silent awe holds.
+6. **Zero-VRAM Cinema Audio Psychology:** Compute rich spatial acoustics in pure NumPy/SciPy: distance air-absorption low-pass filters (`180 Hz` interior window occlusion), bearing-matched stereo ILD panning, delayed shockwave arrivals (`distance / 343 m/s`), `0.18 s` centered vocal sidechain ducking, non-EAS simulation alert tones (`520 + 780 Hz`, outside `853/960 Hz`), and `3–8 s` silent awe holds.
 
 ---
 
-## 5. Hybrid Widescreen Pipeline & Low-Commit Windows Safeguards
+## 5. Hybrid Widescreen Pipeline & Crash-Recoverable Safeguards
 
 ### Compositor (`@remotion/three` + `postprocessing`)
 - Execute `EffectComposer.render()` inside `useFrame(..., 1)` (never solely inside `useEffect`, or R3F's priority-0 `gl.render()` overwrites post-FX) with `noInkFallback(root)` assigning sky/clouds/billboards to layer `NOINK`.
@@ -69,14 +89,13 @@ Pick the rendering engine that buys maximum cinematic punch per GB of VRAM:
 - For Frame-0 `renderStill` thumbnails, invoke a synchronous `comp.render(1 / 30)` inside the asset `onReady` callback before `requestAnimationFrame(() => continueRender(handle))`.
 - Use a `1.65–1.75 m` eye-height first-person rig (`20–24 mm` wide immersion vs `100–160 mm` compressed skyline) with animated 2D foreground arms, curtain pulls, steering wheel, and smartphone inserts; keep cinema subtitles clean (`45 px`, max 2 lines, hidden on silent holds) and tag hypothetical UI/broadcasts `[FICTIONAL SIMULATION]`.
 
-### Crash-Recoverable Low-Commit Execution
-- **Pin Temp to `D:`:** Keep `TEMP`, `TMP`, `TMPDIR`, `REMOTION_TMP`, `PIP_CACHE_DIR`, and `NPM_CONFIG_CACHE` under `<workspace>\.cache\...` on `D:`.
-- **Decouple Bundle from Render:** Run `bundle()` cleanly in a standalone script (`bundle_film.mjs` writing to `D:`) and exit before running `renderMedia()` (`concurrency: 1`, `chromiumOptions: { gl: "angle" }`).
+### Crash-Recoverable Chapter Execution
+- **Decouple Bundle from Render:** Run `bundle()` cleanly in a standalone script (`bundle_film.mjs`) and exit before running `renderMedia()` (`concurrency: 1` for low VRAM, `chromiumOptions: { gl: "angle" }`).
 - **Chapter-by-Chapter Checkpoints:** Render long-form films per chapter (`ch01`..`ch13`), probing exact `nb_frames == ch.frames` so restarts skip completed chapters, then run lossless H.264 stream-copy `concat` + `48 kHz` stereo `256k` AAC mux with `+faststart`.
 
 ### Isolated Audio & 10-Stem Spatial Mixing
-- **Per-Chapter TTS Subprocesses:** Synthesize each chapter in an isolated child Python process using `kokoro-v1.0.int8.onnx` (`am_michael`, `am_fenrir`) with `enable_mem_pattern = False`, `<= 68`-char clauses, one reused `Pedalboard` chain, and `tts_cache/` per-chapter resume JSONs so ONNX commit releases cleanly between chapters.
-- **Disk-Backed `np.memmap` 10-Stem Bus:** Allocate all 10 `48 kHz` stereo stems (`01_narration` .. `10_emergency`) via `float32` memmaps on `D:`, run `0.18 s` centered vocal sidechain ducking in `10 s` blocks, apply scripted ending silence, master with 2-pass FFmpeg EBU R128 `loudnorm` (`I=-14.8:TP=-1.3:LRA=9`, target `-14` to `-16 LUFS`, `<= -1.0 dBTP`), and decode-verify (`ffmpeg` null + `blackdetect` + `ebur128=peak=true`).
+- **Per-Chapter TTS Subprocesses:** Synthesize each chapter in an isolated child Python process using `kokoro-v1.0.int8.onnx` with `enable_mem_pattern = False`, `<= 68`-char clauses, one reused `Pedalboard` chain, and `tts_cache/` per-chapter resume JSONs so ONNX commit releases cleanly between chapters.
+- **Disk-Backed `np.memmap` 10-Stem Bus:** Allocate all 10 `48 kHz` stereo stems (`01_narration` .. `10_emergency`) via `float32` memmaps in `<workspace>\.cache\...`, run `0.18 s` centered vocal sidechain ducking in `10 s` blocks, apply scripted ending silence, master with 2-pass FFmpeg EBU R128 `loudnorm` (`I=-14.8:TP=-1.3:LRA=9`, target `-14` to `-16 LUFS`, `<= -1.0 dBTP`), and decode-verify (`ffmpeg` null + `blackdetect` + `ebur128=peak=true`).
 
 ---
 
@@ -97,26 +116,29 @@ Pick the rendering engine that buys maximum cinematic punch per GB of VRAM:
 
 ## 7. Copy-Paste Starter Samples
 
-### Sample 1 — Safe `D:` Temp Pinning & GPU/Disk Preflight (`PowerShell`)
-Run at the start of any heavy Blender, Remotion, Kokoro, or FFmpeg session so zero scratch spills onto `C:`:
+### Sample 1 — Portable Cache Pinning & Preflight (`PowerShell`)
+Run before heavy Blender, Remotion, Kokoro, or FFmpeg batches so scratch stays in `<workspace>\.cache\`:
 
 ```powershell
-$WorkspaceCache = "D:\AI Editor\.cache\temp"
-New-Item -ItemType Directory -Force -Path $WorkspaceCache | Out-Null
-$env:TEMP = $WorkspaceCache; $env:TMP = $WorkspaceCache; $env:TMPDIR = $WorkspaceCache
-$env:REMOTION_TMP = "D:\AI Editor\.cache\remotion_tmp"
-$env:PIP_CACHE_DIR = "D:\AI Editor\.cache\pip"
-$env:NPM_CONFIG_CACHE = "D:\AI Editor\.cache\npm"
+$WorkspaceRoot = (Get-Location).Path
+$CacheRoot = Join-Path $WorkspaceRoot ".cache"
+$TmpDir = Join-Path $CacheRoot "temp"
+New-Item -ItemType Directory -Force -Path $TmpDir | Out-Null
+
+$env:TEMP = $TmpDir; $env:TMP = $TmpDir; $env:TMPDIR = $TmpDir
+$env:REMOTION_TMP = Join-Path $CacheRoot "remotion_tmp"
+$env:PIP_CACHE_DIR = Join-Path $CacheRoot "pip"
+$env:NPM_CONFIG_CACHE = Join-Path $CacheRoot "npm"
 
 Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" |
   Select-Object DeviceID, @{n='FreeGB';e={[math]::Round($_.FreeSpace/1GB,2)}}
 nvidia-smi --query-gpu=name,memory.free,memory.total --format=csv
 ```
 
-### Sample 2 — GTX 1060 Fast `h264_nvenc` Preview vs. Final `libx264` Master & QA (`FFmpeg`)
+### Sample 2 — Hardware Preview vs. Final `libx264` Master & QA (`FFmpeg`)
 
 ```powershell
-# 1. Fast GTX 1060 hardware preview (WIP review & contact-sheet turnarounds)
+# 1. Fast NVIDIA NVENC hardware preview (WIP review & contact-sheet turnarounds)
 ffmpeg -y -i input.mp4 -c:v h264_nvenc -preset p4 -cq 19 -pix_fmt yuv420p -c:a aac -b:a 192k preview_nvenc.mp4
 
 # 2. Final YouTube master encode (lossless concat + 48 kHz AAC + faststart)
@@ -190,19 +212,22 @@ export function beatJuice(frame: number, impactFrame: number) {
 ### Sample 5 — Zero-VRAM Per-Chapter `kokoro-onnx` Subprocess + `np.memmap` Bus (`Python`)
 
 ```python
+from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 from kokoro_onnx import Kokoro
 
-# Run inside an isolated per-chapter child subprocess so ONNX commit frees after each chapter:
+CACHE = Path(".cache")
 so = ort.SessionOptions()
-so.enable_mem_pattern = False  # Prevents arena RAM creep across clauses
-kokoro = Kokoro("D:/AI Editor/.cache/models/kokoro/kokoro-v1.0.int8.onnx",
-                "D:/AI Editor/.cache/models/kokoro/voices-v1.0.bin")
+so.enable_mem_pattern = False  # Prevents arena RAM creep across clauses in child subprocesses
+kokoro = Kokoro(
+    str(CACHE / "models/kokoro/kokoro-v1.0.int8.onnx"),
+    str(CACHE / "models/kokoro/voices-v1.0.bin"),
+)
 
-# Pre-allocate multi-stem 48 kHz stereo mixes on D: instead of >3 GB float32 arrays in RAM:
+# Pre-allocate multi-stem 48 kHz stereo mixes on disk instead of >3 GB float32 arrays in RAM:
 n_samples = 48000 * 675  # 11m 15s @ 48 kHz
-stem_bus = np.memmap("D:/AI Editor/.cache/temp/master_bus.f32",
+stem_bus = np.memmap(str(CACHE / "temp/master_bus.f32"),
                      dtype=np.float32, mode="w+", shape=(n_samples, 2))
 ```
 
@@ -210,7 +235,7 @@ stem_bus = np.memmap("D:/AI Editor/.cache/temp/master_bus.f32",
 
 ```text
 [Template A — 10s Megalophobia Skyline Reveal (16:9, 30 fps)]
-  0.0-2.5s | 22mm Wide POV (1.70 m eye) | Apartment hand pulls curtain open; sunlit avenue + lone sliver of shadow crossing blocks.
+  0.0-2.5s | 22mm Wide POV (1.70 m eye) | Apartment hand pulls curtain open; sunlit avenue + sliver of shadow crossing blocks.
   2.5-5.0s | 24mm Street Tilt-Up         | Pedestrians pause on twos; tilt passes rooflines behind foreground Stratus cloud band (0.34 opacity).
   5.0-7.8s | 135mm Telephoto Compression | Recon helicopter (15.2 m) crosses strictly along camPos -> glowing cosmic eyes at 3.6 km distance.
   7.8-10s  | Silent Hold + Low Sub Bass  | Zero narration; ambient city drops 6 dB; 24 Hz bedrock rumble swells; 2-frame breath stillness.

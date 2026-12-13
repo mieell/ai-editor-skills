@@ -1,23 +1,23 @@
 ---
 name: broadcast-audio-mastering
-description: Free, offline-capable broadcast vocal synthesis and studio mastering workflow using Kokoro-82M ONNX (CPU), optional Edge-TTS neural voices, Spotify Pedalboard vocal FX, real WAV music/foley stems, and two-pass -14.5 LUFS FFmpeg normalization. Use when upgrading narration clarity, fixing 3 GB VRAM crashes, or mastering @doomv12 / AI Editor audio.
+description: Free, offline-capable broadcast vocal synthesis and studio mastering workflow using Kokoro-82M ONNX (CPU), optional Edge-TTS neural voices, Spotify Pedalboard vocal FX, real WAV music/foley stems, and two-pass -14.5 LUFS FFmpeg normalization. Use when upgrading narration clarity, avoiding GPU VRAM crashes, or mastering @doomv12 audio.
 ---
 
-# Broadcast Audio Mastering (Free Local Pipeline on `D:`)
+# Broadcast Audio Mastering (Free Local Pipeline)
 
-Replaces boxy, dry TTS or GPU-heavy OmniVoice runs with a clean studio vocal chain that runs fast on CPU and costs zero dollars.
+Replaces boxy, dry TTS or GPU-heavy diffusion voice runs with a clean studio vocal chain that runs fast on CPU and costs zero dollars.
 
-## 1. Local Assets & Python Environment (Strictly `D:`)
+## 1. Local Assets & Python Environment
 
-- **Venv:** `d:\AI Editor\.venv\Scripts\python.exe` (`pedalboard`, `soundfile`, `kokoro-onnx`, `edge-tts`)
+- **Venv:** `<workspace>\.venv\Scripts\python.exe` (`pedalboard`, `soundfile`, `kokoro-onnx`, `edge-tts`)
 - **Reusable module:** `channels/doomv12/_voices/audio_studio.py`
-- **Kokoro ONNX model cache:** `d:\AI Editor\.cache\models\kokoro\kokoro-v1.0.onnx` (with fallback `d:\AI Editor\.cache\kokoro\kokoro-v1.0.int8.onnx`) + `voices-v1.0.bin`
-- **Temp rule:** Always set `$env:TEMP = "d:\AI Editor\.cache\temp"` and `$env:TMP = "d:\AI Editor\.cache\temp"` so zero temporary files touch `C:`.
+- **Kokoro ONNX model cache:** `<workspace>\.cache\models\kokoro\kokoro-v1.0.onnx` (with fallback `<workspace>\.cache\kokoro\kokoro-v1.0.int8.onnx`) + `voices-v1.0.bin`
+- **Temp rule:** Always set `$env:TEMP = "<workspace>\.cache\temp"` and `$env:TMP = "<workspace>\.cache\temp"` on your scratch drive so temporary files never fill the system drive.
 
 ## 2. Voice Selection
 
 - **Locked `@doomv12` Default Narrator (Voice #4):** `edge-tts` `en-US-AndrewMultilingualNeural` (`rate="+4%"`, `pitch="-4Hz"`) mastered via `channels/doomv12/_voices/audio_studio.py` (`synthesize_narrator()`), outputting `48 kHz` / `-14.5 LUFS` / `<= -1.0 dBTP`.
-- **Offline / CPU Fallback (`Kokoro-82M`):** Automatically used by `synthesize_narrator()` (`am_onyx`, `speed=1.02`) if `edge-tts` is offline, or available directly in seconds on CPU with clean consonant articulation (no GTX 1060 3 GB Vulkan fallback issues).
+- **Offline / CPU Fallback (`Kokoro-82M`):** Automatically used by `synthesize_narrator()` (`am_onyx`, `speed=1.02`) if `edge-tts` is offline, or available directly in seconds on CPU with clean consonant articulation and zero GPU VRAM pressure.
   - Recommended deep male narrators: `am_onyx`, `am_fenrir`, `am_michael`, `bm_george` (speed `1.00` to `1.04`).
 - **Other Online Neural Options (`edge-tts`):** `en-US-ChristopherNeural` for expressive storytelling.
 - **Character / Locked Anchor Legacy (`OmniVoice`):** Keep `voice_registry.py` (`04_doom_cinematic_bass` or character voices) when multi-speaker dialogue requires exact voice cloning, and still pass the raw take through `master_vocal_pedalboard()`.
@@ -51,6 +51,6 @@ Run FFmpeg two-pass `loudnorm` (`two_pass_loudnorm` in `audio_studio.py`) to gua
 ## Quick Audition Command
 
 ```powershell
-$env:TEMP = "d:\AI Editor\.cache\temp"; $env:TMP = "d:\AI Editor\.cache\temp"
-.\.venv\Scripts\python.exe "d:\AI Editor\channels\doomv12\_voices\audio_studio.py" --audition
+$env:TEMP = "<workspace>\.cache\temp"; $env:TMP = "<workspace>\.cache\temp"
+.\.venv\Scripts\python.exe ".\channels\doomv12\_voices\audio_studio.py" --audition
 ```
